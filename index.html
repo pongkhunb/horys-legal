@@ -2089,7 +2089,7 @@ table td:last-child { padding-right: var(--space-4); }
     .legal-layout { grid-template-columns: 200px 1fr; gap: var(--space-6); }
   }
   @media (max-width: 900px) {
-    .legal-layout { grid-template-columns: 1fr; }
+    .legal-layout { grid-template-columns: minmax(0, 1fr); }  /* a wide table must not widen the page */
     .legal-toc {
       position: static;
       border-left: 0;
@@ -2107,6 +2107,9 @@ table td:last-child { padding-right: var(--space-4); }
     .legal-tabs { overflow-x: auto; padding: 0 var(--space-3); }
     .legal-tab { font-size: 14px; padding: var(--space-3) var(--space-4); white-space: nowrap; flex: 0 0 auto; }
     .legal-doc { padding: var(--space-6); }
+    .legal-table { overflow-wrap: anywhere; }
+    .legal-table th, .legal-table td { padding: var(--space-2) 6px; }
+    .legal-table th { letter-spacing: 0.04em; }
     .legal-doc h2 { font-size: 19px; }
     .legal-doc h3 { font-size: 15px; }
     .legal-doc p, .legal-doc li { font-size: 14px; }
@@ -2143,9 +2146,9 @@ table td:last-child { padding-right: var(--space-4); }
       <span lang="th">นโยบายความเป็นส่วนตัว <span class="italic-accent">&amp;</span> ข้อกำหนดการใช้บริการ</span>
     </h1>
     <div class="legal-version">
-      <span><span class="key">Version</span><span id="docVersion">1.6</span></span>
+      <span><span class="key">Version</span><span id="docVersion">1.6.1</span></span>
       <span class="sep">·</span>
-      <span><span class="key">Effective</span><span id="effectiveDate">23 May 2026</span></span>
+      <span><span class="key">Effective</span><span id="effectiveDate">1 January 2027</span></span>
       <span class="sep">·</span>
       <span><span class="key">Jurisdiction</span>Thailand · PDPA B.E. 2562</span>
     </div>
@@ -2554,7 +2557,7 @@ table td:last-child { padding-right: var(--space-4); }
           <table class="legal-table">
             <thead><tr><th>Data Category</th><th>Retention Period</th><th>Basis</th></tr></thead>
             <tbody>
-              <tr><td>Bot interaction logs</td><td>Up to 90 days, then aggregated or deleted</td><td>Service quality, debugging, abuse prevention</td></tr>
+              <tr><td>Bot interaction logs, including the chat history on our server</td><td>Up to 6 months (180 days), then aggregated or deleted. Chats that were already older than that begin to be deleted 30 days after this version takes effect</td><td>Service quality, debugging, abuse prevention</td></tr>
               <tr><td>Computed astrological outputs (transient)</td><td>Until delivered; not retained after delivery</td><td>Performance of contract</td></tr>
               <tr><td>User-saved profiles and bookmarks</td><td>Until you withdraw consent or 12 consecutive months of inactivity</td><td>Consent</td></tr>
               <tr><td>Token usage analytics (aggregate)</td><td>Up to 24 months</td><td>Cost monitoring; not personally identifying</td></tr>
@@ -2562,13 +2565,14 @@ table td:last-child { padding-right: var(--space-4); }
             </tbody>
           </table>
           <p>Upon expiry of the retention period or upon a valid erasure request, Personal Data is deleted or irreversibly anonymised.</p>
+          <p>We back up the database and the saved profiles every night and keep at most the latest 14 copies. Deleted data can remain in a copy until that copy is replaced.</p>
         </div>
         <div lang="th">
           <p>เราจัดเก็บข้อมูลส่วนบุคคลเท่าที่จำเป็นต่อวัตถุประสงค์เท่านั้น ตามมาตรา 37(3) ของ พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล</p>
           <table class="legal-table">
             <thead><tr><th>ประเภทข้อมูล</th><th>ระยะเวลาเก็บ</th><th>เหตุผล</th></tr></thead>
             <tbody>
-              <tr><td>บันทึกการใช้งานบอท</td><td>ไม่เกิน 90 วัน แล้วจึงรวมเป็นสถิติหรือลบ</td><td>การรับประกันคุณภาพ การตรวจสอบ ป้องกันการใช้งานในทางที่ผิด</td></tr>
+              <tr><td>บันทึกการใช้งานบอท รวมประวัติแชทบนเซิร์ฟเวอร์</td><td>ไม่เกิน 6 เดือน (180 วัน) แล้วจึงรวมเป็นสถิติหรือลบ แชทที่เก่ากว่านั้นอยู่ก่อนแล้ว เริ่มลบ 30 วันหลังฉบับนี้มีผล</td><td>การรับประกันคุณภาพ การตรวจสอบ ป้องกันการใช้งานในทางที่ผิด</td></tr>
               <tr><td>ผลคำนวณทางโหราศาสตร์ (ชั่วคราว)</td><td>ส่งให้ผู้ใช้แล้วไม่จัดเก็บต่อ</td><td>การปฏิบัติตามสัญญา</td></tr>
               <tr><td>ดวงและบันทึกที่ผู้ใช้บันทึก</td><td>จนกว่าจะเพิกถอนความยินยอม หรือไม่มีการใช้งานติดต่อกัน 12 เดือน</td><td>ความยินยอม</td></tr>
               <tr><td>สถิติการใช้ token (รวมยอด)</td><td>ไม่เกิน 24 เดือน</td><td>ควบคุมต้นทุน — ไม่ระบุตัวบุคคล</td></tr>
@@ -2576,6 +2580,7 @@ table td:last-child { padding-right: var(--space-4); }
             </tbody>
           </table>
           <p>เมื่อพ้นระยะเวลาเก็บ หรือเมื่อมีคำขอลบโดยชอบ เราจะลบหรือทำให้ข้อมูลไม่สามารถระบุตัวบุคคลได้อย่างถาวร</p>
+          <p>เราสำรองฐานข้อมูลและดวงที่บันทึกทุกคืน และเก็บสำเนาไม่เกิน 14 ชุดล่าสุด ข้อมูลที่ลบแล้วอาจยังอยู่ในสำเนาจนกว่าสำเนานั้นจะถูกแทนที่</p>
         </div>
 
         <!-- ----- 11. Security ----- -->
