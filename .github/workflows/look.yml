@@ -1,0 +1,30 @@
+# Somebody outside looks whether horys.app answers (CR-770, ADR-0052). This file belongs into the public repository horys-legal, as
+# .github/workflows/look.yml: there the minutes of GitHub cost nothing. install_look.sh puts it there.
+#
+# When the app does not answer three times within about two minutes, the run fails and GitHub writes a mail to whoever put this file there: one for
+# each run, about six an hour as long as the site is down. It knows no secret and reads nothing but the public page /health. GitHub starts a schedule
+# late when it is busy, and ends it after 60 days without a change in the repository, which it says by mail.
+name: look at horys.app
+
+on:
+  schedule:
+    - cron: "4-59/10 * * * *"   # not at the full hour, when GitHub is busy
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: does it answer
+        run: |
+          said=""
+          for turn in 1 2 3; do
+            said=$(curl -s -m 20 https://horys.app/health || true)
+            case "$said" in *'"status":"ok"'*) echo "ok"; exit 0 ;; esac
+            [ "$turn" = 3 ] || sleep 45
+          done
+          echo "::error::horys.app does not answer: ${said:0:120}"
+          exit 1
